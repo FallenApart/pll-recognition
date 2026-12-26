@@ -167,18 +167,18 @@ function draw(){
   const stickers=i=>[...row(i),...Array(6).fill(side(view+i))]
   const cube=$('cube')
   if(three){
-    // A cutaway projection keeps the front square and exposes both neighbours.
-    // The top tapers from 180 units at the front to 144 at the back.
-    const point=(x,y)=>(x-1.5)*(48+4*y)+','+(y-3)*20
+    // The top shares its sloping edges with both compressed side faces.
+    const reach=72, rise=72
+    const point=(x,y)=>[(x/3-.5)*(180+2*reach*(1-y/3)),(y/3-1)*rise].join(',')
     const cap=Array.from({length:9},(_,i)=>{
       const x=i%3, y=Math.floor(i/3)
       const points=[point(x,y),point(x+1,y),point(x+1,y+1),point(x,y+1)]
       return '<polygon points="'+points.join(' ')+'" fill="'+colors[topColor]+'" stroke="#060911" stroke-width="4" stroke-linejoin="round"/>'
     })
-    cube.setAttribute('viewBox','-208 -65 416 252')
+    cube.setAttribute('viewBox',[-96-reach,-6-rise,192+2*reach,192+rise].join(' '))
     cube.innerHTML=cap.join('')+
-      face('.62 .26 0 1 -201.6 -46.8',stickers(3))+
-      face('.62 -.26 0 1 90 0',stickers(1))+
+      face([reach/180,rise/180,0,1,-90-reach,-rise].join(' '),stickers(3))+
+      face([reach/180,-rise/180,0,1,90,0].join(' '),stickers(1))+
       face('1 0 0 1 -90 0',stickers(0))
   }else{
     cube.setAttribute('viewBox','-175 -178 350 356')
