@@ -2,7 +2,7 @@
 
 [Start practicing](https://fallenapart.github.io/pll-recognition/)
 
-Identify a 3×3 last-layer permutation from three sides (left, front, right) and the top by default. Choose one of 21 PLLs, check the feedback, and press Space or **Next case**. Use the arrow keys to inspect another angle. In **Practice settings → Side faces**, switch to a two-sided corner view or back to three sides without changing the case. You can also fix the top color or hide the timer.
+Identify a 3×3 last-layer permutation from three sides (left, front, right) and the top by default. Choose one of 21 PLLs, check the feedback, and press Space or **Next case**. Use the arrow keys to inspect another angle. In **Practice settings → Side faces**, switch to a two-sided corner view or back to three sides without changing the case. In three-face mode, drag **Side angle** from 20° to 70° to preview the projection. Higher angles narrow the sides. The default is 45° and your browser remembers your selection when local storage is available. You can also fix the top color or hide the timer.
 
 Cases are sampled uniformly excluding the last case. The viewing angle, color orientation and U adjustment vary independently. Skips count as misses. Average time covers correct answers only. Session statistics reset on reload.
 
