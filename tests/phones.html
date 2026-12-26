@@ -11,12 +11,22 @@ for(const [width,height] of [[320,568],[360,640],[390,844],[430,932]]){
   frame.onload=()=>{
     const doc=frame.contentDocument
     const buttons=[...doc.querySelectorAll('.grid button')]
-    const fits=buttons.length===22 && buttons.every(b=>b.offsetHeight>=44) &&
+    const mode=doc.getElementById("faceCount")
+    const fits=()=>buttons.length===22 && buttons.every(b=>b.offsetHeight>=44) &&
       doc.documentElement.scrollWidth<=width && doc.querySelector('#action').getBoundingClientRect().bottom<=height &&
-      doc.querySelectorAll('#cube rect').length===40
-    result.textContent=width+' × '+height+' · '+(fits?'Pass':'Check layout')
+      doc.querySelectorAll('#cube g').length===3 &&
+      doc.querySelectorAll('#cube polygon').length===(mode.value==='3'?9:0)
+    const initial=doc.getElementById('cube').innerHTML
+    let pass=mode.value==='3' && fits()
+    for(const value of ['2','3']){
+      mode.value=value
+      mode.dispatchEvent(new Event('change'))
+      pass=pass && fits()
+    }
+    pass=pass && initial===doc.getElementById('cube').innerHTML
+    result.textContent=width+' × '+height+' · '+(pass?'Pass':'Check layout')
   }
-  frame.src='../index.html'
+  frame.src='../index.html?views=2'
   block.append(result,frame)
   document.body.append(block)
 }
