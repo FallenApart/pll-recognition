@@ -46,6 +46,13 @@ footer{padding:22px 30px;margin-top:20px}
 .stat:nth-child(4) svg{color:#b69afa}
 b{display:block;color:white;font-size:21px;font-variant-numeric:tabular-nums}
 dialog{padding:26px;width:min(380px,92%);color:inherit}
+#options{padding:clamp(14px,3svh,24px)}
+#options label,#options h2{margin:0 0 10px}
+#options label{min-height:38px}
+#preview{display:block;width:100%;height:clamp(94px,21svh,165px);margin:8px 0}
+#angleControls label{margin:0}
+#angleValue{color:var(--a);font-variant-numeric:tabular-nums}
+#angle{display:block;width:100%;height:44px;margin:0 0 6px;accent-color:var(--a)}
 dialog::backdrop{background:#050914bb}
 label{display:flex;align-items:center;justify-content:space-between;margin:20px 0}
 select,dialog button{padding:10px}
@@ -106,6 +113,11 @@ article{padding:7px}.grid{gap:5px}footer{margin-top:5px}
 </footer></main>
 <dialog id="options"><form method="dialog"><h2>Practice settings</h2>
 <label>Side faces<select id="faceCount"><option value="3" selected>3 faces</option><option value="2">2 faces</option></select></label>
+<div id="angleControls">
+<svg id="preview" aria-hidden="true"></svg>
+<label for="angle">Side angle <span id="angleValue">45°</span></label>
+<input id="angle" type="range" min="20" max="70" step="1" value="45">
+</div>
 <label>Top face<select id="topFace"><option>Random</option><option>Yellow</option><option>White</option></select></label>
 <label>Show timer<input type="checkbox" checked id="timing"></label>
 <button>Done</button></form></dialog>
@@ -168,7 +180,11 @@ function draw(){
   const cube=$('cube')
   if(three){
     // The top shares its sloping edges with both compressed side faces.
-    const reach=72, rise=72
+    // Rotate the projected depth edge at constant length. At 45° both
+    // components equal 72, preserving the original default projection.
+    const radians=Number($('angle').value)*Math.PI/180
+    const depth=72*Math.SQRT2
+    const reach=depth*Math.cos(radians), rise=depth*Math.sin(radians)
     const point=(x,y)=>[(x/3-.5)*(180+2*reach*(1-y/3)),(y/3-1)*rise].join(',')
     const cap=Array.from({length:9},(_,i)=>{
       const x=i%3, y=Math.floor(i/3)
@@ -186,6 +202,7 @@ function draw(){
       face('.866 .45 0 .90 -155.88 -81',stickers(0))+
       face('.866 -.45 0 .90 0 0',stickers(1))
   }
+  if($('options').open)updatePreview()
   $('cube').setAttribute('aria-label',topColor+' top. From left to right: '+sides.map(i=>side(view+i)+' face, upper row '+row(i).join(', ')).join('. '))
 }
 function stats(){
@@ -247,12 +264,30 @@ $('action').onclick=()=>answered?next():answer(null)
 $('reset').onclick=()=>{if(!count||confirm('Reset your session and start again?'))reset()}
 $('left').onclick=()=>{view=(view+1)%4;draw()}
 $('right').onclick=()=>{view=(view+3)%4;draw()}
+const angle=$('angle')
+const angleKey='pll.sideAngle'
+try{
+  const saved=Number(localStorage.getItem(angleKey))
+  if(Number.isInteger(saved) && saved>=Number(angle.min) && saved<=Number(angle.max))angle.value=saved
+}catch{/* Storage may be disabled. Keep the default for this session. */}
+function updatePreview(){
+  $('angleControls').hidden=$('faceCount').value!=='3'
+  if($('angleControls').hidden)return
+  $('preview').setAttribute('viewBox',$('cube').getAttribute('viewBox'))
+  $('preview').innerHTML=$('cube').innerHTML
+  $('angleValue').textContent=angle.value+'°'
+  angle.setAttribute('aria-valuetext',angle.value+' degrees')
+}
+angle.oninput=draw
+angle.onchange=()=>{
+  try{localStorage.setItem(angleKey,angle.value)}catch{/* The slider still works in memory. */}
+}
 $('faceCount').onchange=draw
 $('topFace').onchange=chooseColor
 $('timing').onchange=()=>{$('clock').hidden=!$('timing').checked}
 for(const [trigger,id] of [['settings','options'],['help','guide']]){
   let paused
-  $(trigger).onclick=()=>{paused=performance.now();$(id).showModal()}
+  $(trigger).onclick=()=>{paused=performance.now();if(id==='options')updatePreview();$(id).showModal()}
   $(id).onclose=()=>{start+=performance.now()-paused;tick()}
 }
 document.addEventListener('keydown',e=>{
