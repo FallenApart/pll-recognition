@@ -52,16 +52,27 @@ select,dialog button{padding:10px}
 dialog button{width:100%;color:var(--a)}
 @media(max-height:760px) and (min-width:761px){header{height:68px}main{margin:20px auto}#cube{height:280px}.grid button{height:46px}article,footer{padding:20px}}
 @media(max-width:760px){
-header{height:60px}h1{font-size:18px}h1 svg{width:28px}
-main{margin:10px auto}section{grid-template-columns:1fr;gap:10px}
-article,footer{padding:13px;border-radius:16px}
-#stage{position:relative}#cube{height:clamp(145px,29svh,285px)}
-.controls{position:absolute;bottom:12px;left:12px;right:12px;justify-content:space-between}
+header,main{width:min(96%,540px)}
+header{height:clamp(50px,7svh,64px);padding:0 4px}h1{font-size:18px}h1 svg{width:28px}
+main{margin:8px auto}section{grid-template-columns:1fr;gap:8px}
+article,footer{padding:10px;border-radius:16px}
+#stage{position:relative;padding:4px 8px 10px}
+.row{height:44px;padding:0 4px}
+#cube{height:clamp(112px,calc(41svh - 127px),218px);margin-top:4px}
+.controls{position:absolute;top:4px;left:50%;transform:translateX(-50%);gap:8px}
 .controls span,.stat svg{display:none}
-.grid{gap:7px}.grid button{height:clamp(38px,5.6svh,52px);font-size:16px}
-h2{font-size:20px;margin-bottom:10px}footer{margin-top:10px}.stat{font-size:11px}b{font-size:16px}
-.icon{width:36px;height:36px}
+.grid{gap:6px}.grid button{height:clamp(44px,6.5svh,60px);font-size:18px}
+h2{font-size:19px;line-height:24px;margin-bottom:8px}
+footer{margin-top:8px;padding:7px 10px}.stat{font-size:11px}b{font-size:16px}
+.icon{width:44px;height:44px}
+small,.timer{font-size:12px}
 }
+@media(max-height:700px) and (max-width:760px){
+header{border:0}main{margin:0 auto}section{gap:5px}
+article{padding:7px}.grid{gap:5px}footer{margin-top:5px}
+#cube{height:clamp(100px,calc(100svh - 536px),150px)}
+}
+@media(hover:none){.grid button:hover:enabled{color:inherit;background:#222b3b;border-color:#354054}}
 </style>
 <header>
 <h1><svg viewBox="0 0 32 36" fill="currentColor"><path d="M16 1 31 9 16 17 1 9Z M1 12 14.6 19.3V35L1 27.5Z M31 12 17.4 19.3V35L31 27.5Z"/><path stroke="#0c1018" stroke-width="1.7" fill="none" d="M8 5 24 13V32M24 5 8 13V32M0 19 16 28 32 19"/></svg>PLL Recognition</h1>
@@ -72,7 +83,7 @@ h2{font-size:20px;margin-bottom:10px}footer{margin-top:10px}.stat{font-size:11px
 <main><section>
 <article id="stage">
 <div class="row"><small id="round"></small><span class="timer" id="clock"></span></div>
-<svg id="cube" viewBox="-175 -178 350 356" role="img"></svg>
+<svg id="cube" viewBox="-285 -85 570 274" role="img"></svg>
 <div class="controls">
 <button class="icon" id="left" aria-label="Rotate left"><svg viewBox="0 0 24 24"><path d="M4 10a8 8 0 1 1 1 7M4 4v6h6"/></svg></button>
 <span>Rotate cube</span>
@@ -93,7 +104,7 @@ h2{font-size:20px;margin-bottom:10px}footer{margin-top:10px}.stat{font-size:11px
 <label>Show timer<input type="checkbox" checked id="timing"></label>
 <button>Done</button></form></dialog>
 <dialog id="guide"><form method="dialog"><h2>How to practice</h2>
-<p>Identify the last-layer permutation from the two visible sticker rows. The top color, viewing angle and U adjustment vary between cases.</p>
+<p>Identify the last-layer permutation from the three upper rows. The side faces are unfolded from left to right, with the top above the center face. The top color, viewing angle and U adjustment vary between cases.</p>
 <p>Use ← and → to rotate. Choose a PLL to check your answer, then press Space for the next case.</p>
 <p>Skipping reveals the answer and breaks your streak. Accuracy includes skips. Average time counts correct answers only. Refreshing starts a new session.</p>
 <button>Got it</button></form></dialog>
@@ -145,10 +156,13 @@ function draw(){
       '<rect x="'+(i%3*60+2.6)+'" y="'+(Math.floor(i/3)*60+2.6)+'" width="54.8" height="54.8" rx="6" fill="'+colors[c]+'"/>')
     return '<g transform="matrix('+matrix+')"><rect x="-2" y="-2" width="184" height="184" rx="6" fill="#060911"/>'+tiles.join('')+'</g>'
   }
-  $('cube').innerHTML=face('.866 .45 -.866 .45 0 -162',Array(9).fill(topColor))+
-    face('.866 .45 0 .90 -155.88 -81',[...row(0),...Array(6).fill(side(view))])+
-    face('.866 -.45 0 .90 0 0',[...row(1),...Array(6).fill(side(view+1))])
-  $('cube').setAttribute('aria-label',topColor+' top. '+[0,1].map(i=>side(view+i)+' face, upper row '+row(i).join(', ')).join('. '))
+  // Unfold the two neighbours around the front. Keep each row in the
+  // order seen when looking straight at that face, including the left.
+  const sides=[3,0,1]
+  $('cube').innerHTML=face('1 0 0 .42 -90 -80',Array(9).fill(topColor))+
+    sides.map((i,k)=>face('1 0 0 1 '+(190*k-280)+' 0',
+      [...row(i),...Array(6).fill(side(view+i))])).join('')
+  $('cube').setAttribute('aria-label',topColor+' top. From left to right: '+sides.map(i=>side(view+i)+' face, upper row '+row(i).join(', ')).join('. '))
 }
 function stats(){
   $('score').textContent=correct+' / '+count
