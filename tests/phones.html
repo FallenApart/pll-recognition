@@ -18,15 +18,27 @@ for(const [width,height] of [[320,568],[360,640],[390,844],[430,932]]){
       doc.querySelectorAll('#cube polygon').length===(mode.value==='3'?9:0)
     const initial=doc.getElementById('cube').innerHTML
     let pass=mode.value==='3' && fits()
+    const angle=doc.getElementById('angle')
+    const originalAngle=angle.value
+    doc.getElementById('settings').click()
+    const dialog=doc.getElementById('options')
+    for(const degrees of ['20','45','70',originalAngle]){
+      angle.value=degrees
+      angle.dispatchEvent(new Event('input'))
+      pass=pass && fits() && dialog.scrollWidth===dialog.clientWidth &&
+        doc.getElementById('preview').innerHTML===doc.getElementById('cube').innerHTML &&
+        doc.getElementById('angleValue').textContent===degrees+'°'
+    }
     for(const value of ['2','3']){
       mode.value=value
       mode.dispatchEvent(new Event('change'))
-      pass=pass && fits()
+      pass=pass && fits() && doc.getElementById("angleControls").hidden===(value==="2")
     }
     pass=pass && initial===doc.getElementById('cube').innerHTML
+    dialog.close()
     result.textContent=width+' × '+height+' · '+(pass?'Pass':'Check layout')
   }
-  frame.src='../index.html?views=2'
+  frame.src='../index.html?angles=1'
   block.append(result,frame)
   document.body.append(block)
 }
