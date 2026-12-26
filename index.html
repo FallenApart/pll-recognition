@@ -1,0 +1,230 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PLL Recognition · 3×3 trainer</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--a:#53e6c1;--line:#2b3444;--dim:#a1aec2}
+body{margin:0;background:#0c1018;color:#f4f6fb;font:16px system-ui,sans-serif}
+header,main{width:min(1040px,93%);margin:auto}
+header,nav,.row,button,.stat,footer,.controls{display:flex;align-items:center}
+header,.row,footer{justify-content:space-between}
+header{height:88px;border-bottom:1px solid var(--line)}
+h1{display:flex;align-items:center;gap:10px;font-size:21px;letter-spacing:-.7px}
+h1 svg{width:34px;height:36px;color:var(--a)}
+nav,.controls{gap:10px}
+button,select{cursor:pointer;color:inherit;font:inherit;border:1px solid #354054;border-radius:11px;background:#222b3b;justify-content:center;gap:9px;touch-action:manipulation}
+button{transition:background .12s,border-color .12s}
+button svg,.stat svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+button:hover:enabled,select:hover{background:#303e53;border-color:#63738e}
+button:focus-visible,select:focus-visible{outline:2px solid var(--a);outline-offset:2px}
+.icon{width:40px;height:40px;padding:0;background:#171e2b;color:#c7d2e3}
+main{margin:clamp(22px,6vh,74px) auto}
+section{display:grid;grid-template-columns:1.07fr 1fr;gap:20px}
+article,footer,dialog{background:#151c28;border:1px solid var(--line);border-radius:22px}
+article{padding:30px}
+#stage{background:radial-gradient(#34405288 .85px,transparent 1px) center/20px 20px,radial-gradient(ellipse,#243446,#131b28 78%);display:flex;flex-direction:column;justify-content:space-between}
+small,.timer{font-size:13px;font-weight:650;letter-spacing:1.5px;color:var(--a)}
+.timer{font:16px monospace;color:#cdd7e6;letter-spacing:0}
+#cube{display:block;width:100%;height:345px;filter:drop-shadow(0 18px 14px #0006)}
+.controls{justify-content:center;gap:18px;color:var(--dim);font-size:14px}
+h2{font-size:26px;margin:0 0 22px;letter-spacing:-.8px}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.grid button{height:55px;font-weight:620;font-size:18px;box-shadow:0 2px 2px #0002}
+.grid button:hover:enabled{border-color:var(--a);color:var(--a)}
+#action{grid-column:span 3;background:transparent;color:var(--dim);font-size:15px}
+#action.next,#action.next:hover{background:var(--a);color:#08241e}
+button.good{background:#17443c;border-color:var(--a);color:var(--a)}
+button.bad{background:#4b2531;border-color:#ff7f8e;color:#ffa1ac}
+button:disabled{cursor:default}
+footer{padding:22px 30px;margin-top:20px}
+.stat{gap:13px;color:var(--dim);font-size:13px}
+.stat svg{color:var(--a);width:24px;height:24px}
+.stat:nth-child(2) svg{color:#8cb5ff}
+.stat:nth-child(3) svg{color:#ffac68}
+.stat:nth-child(4) svg{color:#b69afa}
+b{display:block;color:white;font-size:21px;font-variant-numeric:tabular-nums}
+dialog{padding:26px;width:min(380px,92%);color:inherit}
+dialog::backdrop{background:#050914bb}
+label{display:flex;align-items:center;justify-content:space-between;margin:20px 0}
+select,dialog button{padding:10px}
+dialog button{width:100%;color:var(--a)}
+@media(max-height:760px) and (min-width:761px){header{height:68px}main{margin:20px auto}#cube{height:280px}.grid button{height:46px}article,footer{padding:20px}}
+@media(max-width:760px){
+header{height:60px}h1{font-size:18px}h1 svg{width:28px}
+main{margin:10px auto}section{grid-template-columns:1fr;gap:10px}
+article,footer{padding:13px;border-radius:16px}
+#stage{position:relative}#cube{height:clamp(145px,29svh,285px)}
+.controls{position:absolute;bottom:12px;left:12px;right:12px;justify-content:space-between}
+.controls span,.stat svg{display:none}
+.grid{gap:7px}.grid button{height:clamp(38px,5.6svh,52px);font-size:16px}
+h2{font-size:20px;margin-bottom:10px}footer{margin-top:10px}.stat{font-size:11px}b{font-size:16px}
+.icon{width:36px;height:36px}
+}
+</style>
+<header>
+<h1><svg viewBox="0 0 32 36" fill="currentColor"><path d="M16 1 31 9 16 17 1 9Z M1 12 14.6 19.3V35L1 27.5Z M31 12 17.4 19.3V35L31 27.5Z"/><path stroke="#0c1018" stroke-width="1.7" fill="none" d="M8 5 24 13V32M24 5 8 13V32M0 19 16 28 32 19"/></svg>PLL Recognition</h1>
+<nav>
+<button class="icon" id="help" aria-label="How to practice" title="How to practice"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9 9a3 3 0 1 1 4 2.8q-1 .4-1 2M12 17h.01"/></svg></button>
+<button class="icon" id="settings" aria-label="Practice settings" title="Practice settings"><svg viewBox="0 0 24 24"><path d="M3 7h3m5 0h10M3 17h10m5 0h3"/><circle cx="8.5" cy="7" r="2.5"/><circle cx="15.5" cy="17" r="2.5"/></svg></button>
+</nav></header>
+<main><section>
+<article id="stage">
+<div class="row"><small id="round"></small><span class="timer" id="clock"></span></div>
+<svg id="cube" viewBox="-175 -178 350 356" role="img"></svg>
+<div class="controls">
+<button class="icon" id="left" aria-label="Rotate left"><svg viewBox="0 0 24 24"><path d="M4 10a8 8 0 1 1 1 7M4 4v6h6"/></svg></button>
+<span>Rotate cube</span>
+<button class="icon" id="right" aria-label="Rotate right"><svg viewBox="0 0 24 24"><path d="M20 10a8 8 0 1 0-1 7M20 4v6h-6"/></svg></button>
+</div></article>
+<article><h2 id="prompt" aria-live="polite"></h2>
+<div class="grid"><button id="action"></button></div></article>
+</section>
+<footer>
+<div class="stat"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/></svg><div>Correct<b id="score"></b></div></div>
+<div class="stat"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></svg><div>Accuracy<b id="accuracy"></b></div></div>
+<div class="stat"><svg viewBox="0 0 24 24"><path d="M12 22C2 22 3 12 7 9q0 3 2 3 4-4 2-10 6 3 6 10l2-3q5 11-7 13Z"/></svg><div>Streak<b id="streak"></b></div></div>
+<div class="stat"><svg viewBox="0 0 24 24"><circle cx="12" cy="14" r="8"/><path d="M10 2h4M12 2v4m0 8 3-4m3-2 2-2"/></svg><div>Avg. time<b id="avg"></b></div></div>
+<button class="icon" id="reset" title="Reset session" aria-label="Reset session"><svg viewBox="0 0 24 24"><path d="M4 10a8 8 0 1 1 1 7M4 4v6h6"/></svg></button>
+</footer></main>
+<dialog id="options"><form method="dialog"><h2>Practice settings</h2>
+<label>Top face<select id="topFace"><option>Random</option><option>Yellow</option><option>White</option></select></label>
+<label>Show timer<input type="checkbox" checked id="timing"></label>
+<button>Done</button></form></dialog>
+<dialog id="guide"><form method="dialog"><h2>How to practice</h2>
+<p>Identify the last-layer permutation from the two visible sticker rows. The top color, viewing angle and U adjustment vary between cases.</p>
+<p>Use ← and → to rotate. Choose a PLL to check your answer, then press Space for the next case.</p>
+<p>Skipping reveals the answer and breaks your streak. Accuracy includes skips. Average time counts correct answers only. Refreshing starts a new session.</p>
+<button>Got it</button></form></dialog>
+<script>
+// Each triplet is a side's upper row from left to right, in F R B L order.
+// Digits identify the solved faces (0 F, 1 R, 2 B, 3 L).
+const cases = {
+  "Aa": "002310121233",
+  "Ab": "001212320133",
+  "E": "301210123032",
+  "F": "021210102333",
+  "Ga": "011230102323",
+  "Gb": "021200132313",
+  "Gc": "021230112303",
+  "Gd": "031220102313",
+  "H": "020131202313",
+  "Ja": "333001220112",
+  "Jb": "300133011222",
+  "Na": "200133022311",
+  "Nb": "113002331220",
+  "Ra": "330103021212",
+  "Rb": "303031210122",
+  "T": "001230122313",
+  "Ua": "010131222303",
+  "Ub": "030101222313",
+  "V": "331210103022",
+  "Y": "002311230123",
+  "Z": "232323010101"
+}
+const $ = id => document.getElementById(id)
+const random = n => Math.floor(Math.random()*n)
+const names = Object.keys(cases)
+const buttons = names.map(name=>{
+  const button=document.createElement('button')
+  button.textContent=name
+  button.onclick=()=>answer(name)
+  $('action').before(button)
+  return button
+})
+const colors={Green:'#19cf87', Red:'#fa3e50', Blue:'#3087ff', Orange:'#ff8b21', Yellow:'#ffdf30', White:'#f7faff'}
+let solution, topColor, front, adjustment, view, answered, start, elapsed
+let count, correct, streak, totalTime
+function draw(){
+  const ring=topColor==='White'?['Green','Red','Blue','Orange']:['Green','Orange','Blue','Red']
+  const side=i=>ring[(front+i)%4]
+  const row=i=>[0,1,2].map(j=>side(+cases[solution][3*((view+i+adjustment)%4)+j]))
+  function face(matrix,stickers){
+    const tiles=stickers.map((c,i)=>
+      '<rect x="'+(i%3*60+2.6)+'" y="'+(Math.floor(i/3)*60+2.6)+'" width="54.8" height="54.8" rx="6" fill="'+colors[c]+'"/>')
+    return '<g transform="matrix('+matrix+')"><rect x="-2" y="-2" width="184" height="184" rx="6" fill="#060911"/>'+tiles.join('')+'</g>'
+  }
+  $('cube').innerHTML=face('.866 .45 -.866 .45 0 -162',Array(9).fill(topColor))+
+    face('.866 .45 0 .90 -155.88 -81',[...row(0),...Array(6).fill(side(view))])+
+    face('.866 -.45 0 .90 0 0',[...row(1),...Array(6).fill(side(view+1))])
+  $('cube').setAttribute('aria-label',topColor+' top. '+[0,1].map(i=>side(view+i)+' face, upper row '+row(i).join(', ')).join('. '))
+}
+function stats(){
+  $('score').textContent=correct+' / '+count
+  $('accuracy').textContent=count?Math.round(100*correct/count)+'%':'—'
+  $('streak').textContent=streak
+  $('avg').textContent=correct?(totalTime/correct).toFixed(2)+'s':'—'
+}
+function tick(){
+  if(!answered) elapsed=(performance.now()-start)/1000
+  $('clock').textContent=elapsed.toFixed(2)+' s'
+}
+function chooseColor(){
+  const choice=$('topFace').value
+  topColor=choice==='Random'?['White','Yellow'][random(2)]:choice
+  draw()
+}
+function next(){
+  const choices=names.filter(n=>n!==solution)
+  solution=choices[random(choices.length)]
+  front=random(4)
+  adjustment=random(4)
+  view=random(4)
+  chooseColor()
+  answered=false
+  $('round').textContent='CASE '+String(count+1).padStart(2,'0')
+  $('prompt').textContent='Which PLL is it?'
+  $('prompt').style.color=''
+  buttons.forEach(b=>{b.disabled=false;b.className=''})
+  $('action').textContent='Skip case  →'
+  $('action').className=''
+  start=performance.now()
+  tick()
+}
+function answer(name){
+  if(answered)return
+  tick()
+  answered=true
+  count++
+  const ok=name===solution
+  if(ok){correct++;streak++;totalTime+=elapsed}
+  else streak=0
+  $('prompt').textContent=ok?'Correct! '+solution:name?'Incorrect · It’s '+solution:'Skipped · It’s '+solution
+  $('prompt').style.color=ok?'var(--a)':name?'#ffa1ac':''
+  buttons.forEach(b=>{
+    b.disabled=true
+    b.className=b.textContent===solution?'good':b.textContent===name?'bad':''
+  })
+  $('action').textContent='Next case  →'
+  $('action').className='next'
+  stats()
+}
+function reset(){
+  correct=count=streak=totalTime=0
+  stats()
+  next()
+}
+$('action').onclick=()=>answered?next():answer(null)
+$('reset').onclick=()=>{if(!count||confirm('Reset your session and start again?'))reset()}
+$('left').onclick=()=>{view=(view+1)%4;draw()}
+$('right').onclick=()=>{view=(view+3)%4;draw()}
+$('topFace').onchange=chooseColor
+$('timing').onchange=()=>{$('clock').hidden=!$('timing').checked}
+for(const [trigger,id] of [['settings','options'],['help','guide']]){
+  let paused
+  $(trigger).onclick=()=>{paused=performance.now();$(id).showModal()}
+  $(id).onclose=()=>{start+=performance.now()-paused;tick()}
+}
+document.addEventListener('keydown',e=>{
+  if(document.querySelector('dialog[open]'))return
+  if(e.code==='ArrowLeft')$('left').click()
+  if(e.code==='ArrowRight')$('right').click()
+  if(e.code==='Space'&&(answered||e.repeat)){
+    e.preventDefault()
+    if(!e.repeat)next()
+  }
+})
+reset()
+setInterval(()=>{if(!answered&&!document.querySelector('dialog[open]'))tick()},40)
+</script></html>
