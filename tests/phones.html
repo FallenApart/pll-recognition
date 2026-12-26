@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en"><title>PLL phone layout checks</title>
+<style>body{display:flex;gap:12px;background:#282c34;color:white;font:14px system-ui}iframe{border:none;display:block;margin-top:8px}</style>
+<body><script>
+for(const [width,height] of [[320,568],[360,640],[390,844],[430,932]]){
+  const block=document.createElement('div')
+  const result=document.createElement('div')
+  const frame=document.createElement('iframe')
+  frame.width=width
+  frame.height=height
+  frame.onload=()=>{
+    const doc=frame.contentDocument
+    const buttons=[...doc.querySelectorAll('.grid button')]
+    const fits=buttons.length===22 && buttons.every(b=>b.offsetHeight>=44) &&
+      doc.documentElement.scrollWidth<=width && doc.querySelector('#action').getBoundingClientRect().bottom<=height &&
+      doc.querySelectorAll('#cube rect').length===40
+    result.textContent=width+' × '+height+' · '+(fits?'Pass':'Check layout')
+  }
+  frame.src='../index.html'
+  block.append(result,frame)
+  document.body.append(block)
+}
+</script></body></html>
